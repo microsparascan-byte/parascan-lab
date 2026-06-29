@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>ParaScan Lab</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.0.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:linear-gradient(160deg,#e8eef7 0%,#eef2fb 50%,#f0f4ff 100%);min-height:100vh}.footer{background:linear-gradient(135deg,#122A50,#1a7a8a);padding:14px 16px;text-align:center}.footer-line1{font-size:12px;font-weight:600;color:#fff;margin-bottom:3px;letter-spacing:.01em}.footer-line2{font-size:12px;font-weight:600;color:#fff}
+.app{max-width:480px;margin:0 auto;background:#fff;min-height:100vh;display:flex;flex-direction:column;position:relative;box-shadow:0 0 40px rgba(0,0,0,.08)}
+.topbar{background:#fff;border-bottom:1px solid #eee;padding:14px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:10}
+.topbar-title{font-size:16px;font-weight:600;color:#111;flex:1}
+.topbar-badge{background:#E8EEF7;color:#122A50;font-size:11px;padding:3px 8px;border-radius:20px;font-weight:500}
+.logo-dot{width:36px;height:36px;border-radius:8px;background:#1B3A6B;display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1}
+.logo-dot i{color:#fff;font-size:17px}
+.nav{display:flex;border-bottom:1px solid #eee;background:#fff}
+.nav-btn{flex:1;padding:10px 0;font-size:12px;color:#888;border:none;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;border-bottom:2px solid transparent;transition:all .15s}
+.nav-btn.active{color:#1B3A6B;border-bottom-color:#1B3A6B}
+.nav-btn i{font-size:20px}
+.content{flex:1;overflow-y:auto;padding:16px}
+.view{display:none}.view.active{display:block}
+
+/* Loading */
+.loading-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;gap:12px}
+.spinner{width:36px;height:36px;border:3px solid #eee;border-top-color:#1B3A6B;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-size:14px;color:#aaa}
+
+/* Gallery */
+.search-bar{display:flex;align-items:center;gap:8px;background:#f7f7f7;border-radius:12px;padding:10px 14px;margin-bottom:12px;border:1px solid #eee}
+.search-bar i{color:#aaa;font-size:18px}
+.search-bar input{border:none;background:transparent;font-size:14px;color:#111;flex:1;outline:none}
+.filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.filter-chip{white-space:nowrap;padding:6px 14px;border-radius:20px;font-size:12px;cursor:pointer;border:1px solid #ddd;color:#666;background:#fff;transition:all .15s}
+.filter-chip.active{background:#E8EEF7;color:#122A50;border-color:#4A6FA5}
+.count-label{font-size:12px;color:#aaa;margin-bottom:12px}
+.gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.card{background:#fff;border-radius:12px;border:1px solid #eee;overflow:hidden;cursor:pointer;transition:all .15s;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.card:active{transform:scale(0.97)}
+.card-img{width:100%;height:130px;background:#f5f5f5;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.card-img img{width:100%;height:100%;object-fit:cover}
+.card-img-placeholder{display:flex;flex-direction:column;align-items:center;gap:4px}
+.card-img-placeholder i{font-size:32px;color:#ccc}
+.card-img-label{font-size:10px;color:#aaa}
+.card-body{padding:10px}
+.card-name{font-size:13px;font-weight:600;color:#111;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-sub{font-size:11px;color:#aaa}
+.card-tags{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+.tag{font-size:10px;padding:2px 7px;border-radius:10px;background:#E8EEF7;color:#122A50}
+.tag.stage{background:#EEEDFE;color:#534AB7}
+
+/* Empty state */
+.empty{text-align:center;padding:48px 20px;color:#aaa}
+.empty i{font-size:48px;margin-bottom:12px;display:block;color:#ddd}
+.empty p{font-size:14px}
+
+/* Form */
+.form-section{margin-bottom:18px}
+.form-label{font-size:12px;font-weight:600;color:#555;margin-bottom:6px;display:block}
+.form-label span{color:#e24b4a}
+.upload-zone{border:2px dashed #ccc;border-radius:12px;padding:28px 16px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;background:#fafafa;transition:all .15s}
+.upload-zone:active{background:#E8EEF7;border-color:#4A6FA5}
+.upload-zone i{font-size:36px;color:#1B3A6B}
+.upload-zone p{font-size:13px;color:#888;text-align:center}
+.upload-zone strong{color:#1B3A6B}
+.form-input{width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:8px;font-size:14px;background:#fff;color:#111;outline:none;font-family:inherit}
+.form-input:focus{border-color:#1B3A6B}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-select{width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:8px;font-size:14px;background:#fff;color:#111;outline:none;font-family:inherit}
+.form-select:focus{border-color:#1B3A6B}
+.submit-btn{width:100%;padding:14px;background:#1B3A6B;color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;margin-top:8px;transition:all .15s;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px}
+.submit-btn:disabled{background:#aaa;cursor:not-allowed}
+.submit-btn:active:not(:disabled){background:#122A50;transform:scale(0.98)}
+.img-preview{width:100%;max-height:400px;border-radius:12px;object-fit:contain;background:#f5f5f5;display:none;margin-top:10px}
+.cancel-btn{width:100%;margin-top:10px;padding:12px;border:1px solid #ddd;border-radius:12px;background:#fff;font-size:14px;color:#888;cursor:pointer;font-family:inherit}
+.edit-banner{background:#EEEDFE;color:#534AB7;padding:10px 14px;border-radius:10px;font-size:13px;margin-bottom:16px;display:none}
+
+/* Detail */
+.detail{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#fff;z-index:100;flex-direction:column;overflow-y:auto;max-width:480px;margin:0 auto}
+.detail.open{display:flex}
+.detail-topbar{padding:14px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #eee;position:sticky;top:0;background:#fff;z-index:5}
+.back-btn{height:38px;padding:0 14px;border:none;background:#f5f5f5;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#111;font-size:14px;font-weight:600;flex-shrink:0;-webkit-tap-highlight-color:transparent;font-family:inherit}
+.detail-title{font-size:15px;font-weight:600;flex:1;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.edit-btn{padding:7px 14px;border:1px solid #ddd;border-radius:8px;background:#fff;font-size:13px;cursor:pointer;color:#1B3A6B;font-weight:600;font-family:inherit}
+.detail-img-wrap{width:100%;background:#f5f5f5;}
+.detail-img-wrap img{width:100%;height:auto;display:block;object-fit:contain;}
+.detail-img-wrap i{font-size:64px;color:#ddd}
+.detail-body{padding:16px}
+.detail-name{font-size:20px;font-weight:700;color:#111;margin-bottom:4px}
+.detail-sub{font-size:14px;color:#888;font-style:italic;margin-bottom:12px}
+.detail-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.info-card{background:#f7f7f7;border-radius:8px;padding:10px 12px}
+.info-card-label{font-size:11px;color:#aaa;margin-bottom:3px}
+.info-card-value{font-size:13px;font-weight:600;color:#111}
+.divider{height:1px;background:#eee;margin:16px 0}
+.note-text{font-size:14px;color:#555;line-height:1.7}
+.delete-btn{width:100%;margin-top:16px;padding:12px;border:1px solid #fcc;border-radius:10px;background:#fff;font-size:13px;cursor:pointer;color:#e24b4a;font-weight:600;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px}
+
+/* Review */
+.review-group{margin-bottom:20px}
+.review-group-label{font-size:11px;font-weight:700;color:#aaa;letter-spacing:.07em;text-transform:uppercase;margin-bottom:8px}
+.review-item{display:flex;align-items:center;gap:12px;padding:12px;background:#fff;border:1px solid #eee;border-radius:12px;margin-bottom:8px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.review-thumb{width:44px;height:44px;border-radius:8px;background:#f5f5f5;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden}
+.review-thumb img{width:100%;height:100%;object-fit:cover}
+.review-thumb i{font-size:20px;color:#ccc}
+.review-info{flex:1;min-width:0}
+.review-name{font-size:14px;font-weight:600;color:#111}
+.review-sub{font-size:12px;color:#aaa}
+
+/* Toast */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);background:#111;color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;opacity:0;transition:all .3s;z-index:200;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="logo-dot">🔬</div>
+    <span class="topbar-title">ParaScan Lab</span>
+    <span class="topbar-badge" id="sync-badge">กำลังโหลด...</span>
+  </div>
+  <div class="nav">
+    <button class="nav-btn active" onclick="switchView('gallery',this)"><i class="ti ti-layout-grid"></i>คลังภาพ</button>
+    <button class="nav-btn" onclick="switchView('add',this)"><i class="ti ti-circle-plus"></i>เพิ่มรายการ</button>
+    <button class="nav-btn" onclick="switchView('review',this)"><i class="ti ti-book"></i>ทบทวน</button>
+  </div>
+  <div class="content">
+
+    <!-- Gallery -->
+    <div class="view active" id="view-gallery">
+      <div class="search-bar">
+        <i class="ti ti-search"></i>
+        <input type="text" placeholder="ค้นหาชื่อเชื้อ, ระยะ, วิธีตรวจ..." id="search-input" oninput="renderGallery()">
+      </div>
+      <div class="filters">
+        <button class="filter-chip active" onclick="setFilter('all',this)">ทั้งหมด</button>
+        <button class="filter-chip" onclick="setFilter('protozoa',this)">Protozoa</button>
+        <button class="filter-chip" onclick="setFilter('helminth',this)">Helminth</button>
+        <button class="filter-chip" onclick="setFilter('nematode',this)">Nematode</button>
+        <button class="filter-chip" onclick="setFilter('trophozoite',this)">Trophozoite</button>
+        <button class="filter-chip" onclick="setFilter('cyst',this)">Cyst</button>
+        <button class="filter-chip" onclick="setFilter('egg',this)">Egg</button>
+        <button class="filter-chip" onclick="setFilter('oocyst',this)">Oocyst</button>
+      </div>
+      <div class="count-label" id="count-label">0 รายการ</div>
+      <div id="gallery-wrap"></div>
+    </div>
+
+    <!-- Add/Edit -->
+    <div class="view" id="view-add">
+      <div class="edit-banner" id="edit-banner"><i class="ti ti-edit" style="margin-right:6px;vertical-align:-2px"></i><span id="edit-banner-text"></span></div>
+      <div class="form-section">
+        <label class="form-label">รูปภาพ <span style="color:#aaa;font-weight:400">(สูงสุด 10 รูป)</span></label>
+        <div class="upload-zone" onclick="document.getElementById('file-input').click()">
+          <i class="ti ti-camera-up"></i>
+          <p>แตะเพื่อ<strong>ถ่ายภาพ</strong>หรือ<strong>เลือกจากคลัง</strong></p>
+          <p style="font-size:11px;color:#aaa">กดปุ่ม "+ เพิ่มรูป" เพื่อเพิ่มรูปหลายรูป</p>
+        </div>
+        <input type="file" id="file-input" accept="image/*" style="display:none" onchange="addImages(this)">
+        <div id="img-preview-grid" style="display:none;margin-top:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <span style="font-size:12px;color:#555;font-weight:600" id="img-count-label">0 รูป</span>
+            <button type="button" onclick="clearImages()" style="font-size:12px;color:#e24b4a;border:none;background:none;cursor:pointer;padding:0">ล้างทั้งหมด</button>
+          </div>
+          <div id="img-thumbs" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px"></div>
+          <button type="button" onclick="document.getElementById('file-input').click()" id="add-more-btn" style="width:100%;padding:10px;border:1.5px dashed #1B3A6B;border-radius:8px;background:#f0f4ff;color:#1B3A6B;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">+ เพิ่มรูป</button>
+        </div>
+      </div>
+      <div class="form-section">
+        <label class="form-label">ชื่อเชื้อปรสิต <span>*</span></label>
+        <select class="form-select" id="f-name-select" onchange="onParasiteSelect(this)" style="margin-bottom:8px">
+          <option value="">— เลือกจากรายการ —</option>
+          <option>Ascaris lumbricoides</option>
+          <option>Balantidium coli</option>
+          <option>Blastocystis hominis</option>
+          <option>Clonorchis sinensis</option>
+          <option>Cryptosporidium parvum</option>
+          <option>Cyclospora cayetanensis</option>
+          <option>Diphyllobothrium latum</option>
+          <option>Entamoeba coli</option>
+          <option>Entamoeba hartmanni</option>
+          <option>Entamoeba histolytica</option>
+          <option>Enterobius vermicularis</option>
+          <option>Fasciola hepatica</option>
+          <option>Fasciolopsis buski</option>
+          <option>Giardia lamblia</option>
+          <option>Hookworm</option>
+          <option>Hymenolepis diminuta</option>
+          <option>Hymenolepis nana</option>
+          <option>Isospora belli</option>
+          <option>Opisthorchis viverrini</option>
+          <option>Schistosoma japonicum</option>
+          <option>Schistosoma mansoni</option>
+          <option>Strongyloides stercoralis</option>
+          <option>Taenia spp.</option>
+          <option>Trichomonas hominis</option>
+          <option>Trichuris trichiura</option>
+          <option value="__other__">อื่นๆ (พิมพ์เอง)</option>
+        </select>
+        <input class="form-input" type="text" placeholder="พิมพ์ชื่อเชื้อ..." id="f-name" style="display:none">
+      </div>
+      <div class="form-row">
+        <div class="form-section">
+          <label class="form-label">ระยะ (Stage) <span>*</span></label>
+          <select class="form-select" id="f-stage">
+            <option value="">เลือกระยะ</option>
+            <optgroup label="— ทั่วไป —">
+              <option>Trophozoite</option>
+              <option>Cyst</option>
+              <option>Egg</option>
+              <option>Larva</option>
+              <option>Oocyst</option>
+              <option>Adult</option>
+            </optgroup>
+            <optgroup label="— Ascaris lumbricoides —">
+              <option value="Egg - Fertilized">Egg - Fertilized</option>
+              <option value="Egg - Unfertilized">Egg - Unfertilized</option>
+              <option value="Egg - Decorticated">Egg - Decorticated</option>
+            </optgroup>
+            <optgroup label="— Hookworm —">
+              <option value="Egg - Hookworm">Egg - Hookworm</option>
+              <option value="Larva - L1 (Rhabditiform)">Larva - L1 (Rhabditiform)</option>
+              <option value="Larva - L3 (Filariform)">Larva - L3 (Filariform)</option>
+            </optgroup>
+            <optgroup label="— Strongyloides —">
+              <option value="Larva - Rhabditiform">Larva - Rhabditiform</option>
+              <option value="Larva - Filariform">Larva - Filariform</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="form-section">
+          <label class="form-label">กลุ่ม</label>
+          <select class="form-select" id="f-group">
+            <option value="">เลือกกลุ่ม</option>
+            <option>Protozoa</option><option>Helminth</option>
+            <option>Nematode</option><option>Cestode</option><option>Trematode</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-section">
+          <label class="form-label">วิธีตรวจ</label>
+          <select class="form-select" id="f-method">
+            <option value="">เลือกวิธี</option>
+            <option>Direct smear</option><option>Concentration</option>
+            <option>Formalin-ether</option><option>Flotation</option>
+            <option>Kato-Katz</option><option>Modified ZN</option>
+          </select>
+        </div>
+        <div class="form-section">
+          <label class="form-label">กำลังขยาย</label>
+          <select class="form-select" id="f-mag">
+            <option value="">เลือก</option>
+            <option>40×</option><option>100×</option><option>400×</option><option>1000×</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-section">
+          <label class="form-label">วันที่พบ</label>
+          <input class="form-input" type="date" id="f-date">
+        </div>
+        <div class="form-section">
+          <label class="form-label">ผู้ที่พบ</label>
+          <input class="form-input" type="text" placeholder="ชื่อ-สกุล" id="f-found-by">
+        </div>
+      </div>
+      <div class="form-section">
+        <label class="form-label">หมายเหตุ</label>
+        <textarea class="form-input" rows="3" placeholder="ลักษณะที่สังเกต รายละเอียดเพิ่มเติม..." id="f-note" style="resize:none;line-height:1.6"></textarea>
+      </div>
+      <button class="submit-btn" onclick="submitEntry()" id="submit-btn">
+        <i class="ti ti-device-floppy"></i><span id="submit-label">บันทึกรายการ</span>
+      </button>
+      <button class="cancel-btn" id="cancel-btn" style="display:none" onclick="cancelEdit()">ยกเลิกการแก้ไข</button>
+    </div>
+
+    <!-- Review -->
+    <div class="view" id="view-review">
+      <p style="font-size:14px;color:#888;line-height:1.6;margin-bottom:16px">รายการเชื้อปรสิตที่บันทึกไว้ จัดกลุ่มตามประเภท</p>
+      <div id="review-list"></div>
+    </div>
+  </div>
+
+  <!-- Detail Panel -->
+  <div class="detail" id="detail-panel">
+    <div class="detail-topbar">
+      <button class="back-btn" onclick="closeDetail()">&#8592; กลับ</button>
+      <span class="detail-title" id="detail-title"></span>
+      <button class="edit-btn" onclick="editEntry()"><i class="ti ti-edit" style="margin-right:4px;font-size:13px;vertical-align:-1px"></i>แก้ไข</button>
+    </div>
+    <div class="detail-img-wrap" id="detail-img-wrap"></div>
+    <div class="detail-body">
+      <div class="detail-name" id="d-name"></div>
+      <div class="detail-sub" id="d-sub"></div>
+      <div class="detail-tags" id="d-tags"></div>
+      <div class="info-grid" id="d-info"></div>
+      <div class="divider"></div>
+      <p style="font-size:12px;font-weight:600;color:#aaa;margin-bottom:8px">หมายเหตุ</p>
+      <p class="note-text" id="d-note"></p>
+      <button class="delete-btn" id="delete-btn"><i class="ti ti-trash"></i>ลบรายการนี้</button>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="footer-line1">หน่วยจุลทรรศนศาสตร์คลินิก สาขาวิชาพยาธิวิทยา</div>
+    <div class="footer-line2">คณะแพทยศาสตร์ มหาวิทยาลัยสงขลานครินทร์</div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== CONFIG =====
+const API_URL = 'https://script.google.com/macros/s/AKfycbyvyvmu9bt_ZULbFyR1aYPviCYRJUrTzqA5Gv6qjDDWlsLbtGqcQ_W2Z7uLwjqguBI/exec';
+
+// ===== STATE =====
+let entries = [];
+let currentFilter = 'all';
+let currentIdx = null;
+let editMode = false;
+let imageFiles = []; // array of {file, base64, mimeType, filename}
+
+// ===== PARASITE SELECT =====
+function onParasiteSelect(sel){
+  const input = document.getElementById('f-name');
+  if(sel.value === '__other__'){
+    input.style.display = 'block';
+    input.value = '';
+    input.focus();
+  } else if(sel.value === ''){
+    input.style.display = 'none';
+    input.value = '';
+  } else {
+    input.style.display = 'none';
+    input.value = sel.value;
+  }
+}
+
+function getParasiteName(){
+  const sel = document.getElementById('f-name-select');
+  const input = document.getElementById('f-name');
+  if(sel.value === '__other__') return input.value.trim();
+  if(sel.value === '') return '';
+  return sel.value;
+}
+
+
+const tagColors = {
+  Protozoa:{bg:'#E8EEF7',color:'#122A50'},
+  Helminth:{bg:'#EEEDFE',color:'#534AB7'},
+  Nematode:{bg:'#EEEDFE',color:'#534AB7'},
+  Cestode:{bg:'#EEEDFE',color:'#3C3489'},
+  Trematode:{bg:'#EEEDFE',color:'#3C3489'},
+  Trophozoite:{bg:'#EEEDFE',color:'#534AB7'},
+  Cyst:{bg:'#FAECE7',color:'#993C1D'},
+  Egg:{bg:'#FAEEDA',color:'#854F0B'},
+  Larva:{bg:'#EAF3DE',color:'#3B6D11'},
+  Oocyst:{bg:'#FAECE7',color:'#993C1D'},
+  Adult:{bg:'#E6F1FB',color:'#185FA5'},
+};
+function tagStyle(k){const c=tagColors[k]||{bg:'#f0f0f0',color:'#666'};return `background:${c.bg};color:${c.color};font-size:12px;padding:4px 10px;border-radius:12px;`;}
+
+// ===== API =====
+async function apiGet(){
+  try {
+    const res = await fetch(API_URL+'?action=getAll');
+    const data = await res.json();
+    return data.entries || [];
+  } catch(e){ showToast('ไม่สามารถเชื่อมต่อได้'); return []; }
+}
+
+async function apiPost(body){
+  try {
+    const res = await fetch(API_URL, {
+      method:'POST',
+      body: JSON.stringify(body)
+    });
+    return await res.json();
+  } catch(e){ showToast('เกิดข้อผิดพลาด'); return {error:e.message}; }
+}
+
+async function uploadImageToAPI(base64, mimeType, filename){
+  const res = await apiPost({action:'uploadImage', base64, mimeType, filename});
+  return res.url || null;
+}
+
+// ===== LOAD DATA =====
+async function loadData(){
+  setBadge('กำลังโหลด...','#888');
+  entries = await apiGet();
+  setBadge('ซิงค์แล้ว ✓','#122A50');
+  renderGallery();
+}
+
+function setBadge(text, color){
+  const b = document.getElementById('sync-badge');
+  b.textContent = text;
+  b.style.color = color;
+}
+
+// ===== GALLERY =====
+function renderGallery(){
+  const q = document.getElementById('search-input').value.toLowerCase();
+  const filtered = entries.filter(e=>{
+    const mf = currentFilter==='all'||(e.group||'').toLowerCase()===currentFilter||(e.stage||'').toLowerCase()===currentFilter;
+    const mq = !q||e.name.toLowerCase().includes(q)||(e.stage||'').toLowerCase().includes(q)||(e.method||'').toLowerCase().includes(q)||(e.by||'').toLowerCase().includes(q);
+    return mf&&mq;
+  });
+  document.getElementById('count-label').textContent = filtered.length+' รายการ';
+  const wrap = document.getElementById('gallery-wrap');
+  if(filtered.length===0){
+    wrap.innerHTML = `<div class="empty"><i class="ti ti-mood-empty"></i><p>ยังไม่มีรายการ<br>กด "เพิ่มรายการ" เพื่อบันทึก</p></div>`;
+    return;
+  }
+  wrap.innerHTML = `<div class="gallery">${filtered.map(e=>{
+    const idx = entries.indexOf(e);
+    return `<div class="card" onclick="openDetail(${idx})">
+      <div class="card-img">${e.imageUrl?`<img src="${e.imageUrl}" alt="${e.name}" loading="lazy">`:`<div class="card-img-placeholder"><i class="ti ti-microscope"></i><span class="card-img-label">${e.mag||''}</span></div>`}</div>
+      <div class="card-body">
+        <div class="card-name">${e.name}</div>
+        <div class="card-sub">${e.date||''}</div>
+        <div class="card-tags"><span class="tag">${e.group||'-'}</span><span class="tag stage">${e.stage||'-'}</span></div>
+      </div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function setFilter(f,btn){
+  currentFilter=f;
+  document.querySelectorAll('.filter-chip').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderGallery();
+}
+
+// ===== REVIEW =====
+function renderReview(){
+  const groups={};
+  entries.forEach((e,i)=>{const g=e.group||'ไม่ระบุ';if(!groups[g])groups[g]=[];groups[g].push({e,i});});
+  const list = document.getElementById('review-list');
+  if(entries.length===0){
+    list.innerHTML=`<div class="empty"><i class="ti ti-book"></i><p>ยังไม่มีข้อมูลสำหรับทบทวน</p></div>`;return;
+  }
+  list.innerHTML=Object.entries(groups).map(([g,items])=>`
+    <div class="review-group">
+      <div class="review-group-label">${g}</div>
+      ${items.map(({e,i})=>`
+        <div class="review-item" onclick="openDetail(${i})">
+          <div class="review-thumb">${e.imageUrl?`<img src="${e.imageUrl}" alt="" loading="lazy">`:`<i class="ti ti-microscope"></i>`}</div>
+          <div class="review-info"><div class="review-name">${e.name}</div><div class="review-sub">${e.stage||''} · ${e.method||''}</div></div>
+          <span style="${tagStyle(e.stage)}">${e.stage||'-'}</span>
+        </div>`).join('')}
+    </div>`).join('');
+}
+
+// ===== SWITCH VIEW =====
+function switchView(view,btn){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('view-'+view).classList.add('active');
+  btn.classList.add('active');
+  if(view==='review')renderReview();
+  if(view==='gallery')renderGallery();
+}
+
+// ===== DETAIL =====
+function openDetail(idx){
+  currentIdx=idx;
+  const e=entries[idx];
+  document.getElementById('detail-title').textContent=e.name;
+  document.getElementById('d-name').textContent=e.name;
+  document.getElementById('d-sub').textContent=(e.stage||'')+' · '+(e.group||'');
+  document.getElementById('d-tags').innerHTML=[e.group,e.stage,e.method].filter(Boolean).map(t=>`<span style="${tagStyle(t)}">${t}</span>`).join('');
+  document.getElementById('d-info').innerHTML=[
+    {label:'วันที่พบ',value:e.date||'-',icon:'ti-calendar'},
+    {label:'ผู้ที่พบ',value:e.by||'-',icon:'ti-user'},
+    {label:'กำลังขยาย',value:e.mag||'-',icon:'ti-zoom-in'},
+    {label:'วิธีตรวจ',value:e.method||'-',icon:'ti-test-pipe'},
+  ].map(r=>`<div class="info-card"><div class="info-card-label"><i class="ti ${r.icon}" style="font-size:12px;margin-right:3px;vertical-align:-1px"></i>${r.label}</div><div class="info-card-value">${r.value}</div></div>`).join('');
+  document.getElementById('d-note').textContent=e.note||'ไม่มีหมายเหตุเพิ่มเติม';
+  const wrap=document.getElementById('detail-img-wrap');
+  const imgs = e.imageUrls&&e.imageUrls.length>0 ? e.imageUrls : (e.imageUrl?[e.imageUrl]:[]);
+  if(imgs.length===0){
+    wrap.innerHTML=`<div style="padding:40px;text-align:center"><i class="ti ti-microscope" style="font-size:48px;color:#ddd"></i></div>`;
+  } else if(imgs.length===1){
+    wrap.innerHTML=`<img src="${imgs[0]}" alt="${e.name}" style="width:100%;height:auto;display:block;object-fit:contain;">`;
+  } else {
+    wrap.innerHTML=`
+      <div style="position:relative;width:100%">
+        <div id="img-slider" style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch">
+          ${imgs.map(url=>`<div style="flex:0 0 100%;scroll-snap-align:start"><img src="${url}" alt="${e.name}" style="width:100%;height:auto;display:block;object-fit:contain;"></div>`).join('')}
+        </div>
+        <div style="text-align:center;padding:6px 0;font-size:11px;color:#aaa">← เลื่อนดูรูปทั้ง ${imgs.length} รูป →</div>
+      </div>`;
+  }
+  document.getElementById('delete-btn').onclick=()=>deleteEntry(idx);
+  document.getElementById('detail-panel').classList.add('open');
+}
+
+function closeDetail(){document.getElementById('detail-panel').classList.remove('open');}
+
+async function deleteEntry(idx){
+  if(!confirm('ต้องการลบรายการนี้?'))return;
+  const e=entries[idx];
+  showToast('กำลังลบ...');
+  const res=await apiPost({action:'delete',id:e.id});
+  if(res.success){
+    entries.splice(idx,1);
+    closeDetail();
+    renderGallery();
+    showToast('ลบเรียบร้อย');
+  } else showToast('ลบไม่สำเร็จ');
+}
+
+// ===== EDIT =====
+function editEntry(){
+  const e=entries[currentIdx];
+  editMode=true;
+  // Set parasite name
+  const sel = document.getElementById('f-name-select');
+  const nameInput = document.getElementById('f-name');
+  const knownOptions = Array.from(sel.options).map(o=>o.value);
+  if(knownOptions.includes(e.name)){
+    sel.value = e.name;
+    nameInput.style.display = 'none';
+    nameInput.value = e.name;
+  } else {
+    sel.value = '__other__';
+    nameInput.style.display = 'block';
+    nameInput.value = e.name||'';
+  }
+  document.getElementById('f-stage').value=e.stage||'';
+  document.getElementById('f-group').value=e.group||'';
+  document.getElementById('f-method').value=e.method||'';
+  document.getElementById('f-mag').value=e.mag||'';
+  document.getElementById('f-date').value=e.date||'';
+  document.getElementById('f-found-by').value=e.by||'';
+  document.getElementById('f-note').value=e.note||'';
+  const preview=document.getElementById('img-preview');
+  if(e.imageUrl){preview.src=e.imageUrl;preview.style.display='block';}
+  else{preview.style.display='none';}
+  imageBase64=null;imageFile=null;
+  document.getElementById('edit-banner').style.display='block';
+  document.getElementById('edit-banner-text').textContent='กำลังแก้ไข: '+e.name;
+  document.getElementById('submit-label').textContent='บันทึกการแก้ไข';
+  document.getElementById('cancel-btn').style.display='block';
+  closeDetail();
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('view-add').classList.add('active');
+  document.querySelectorAll('.nav-btn')[1].classList.add('active');
+}
+
+function cancelEdit(){
+  editMode=false;currentIdx=null;resetForm();
+}
+
+// ===== SUBMIT =====
+async function submitEntry(){
+  const name=getParasiteName();
+  const stage=document.getElementById('f-stage').value;
+  if(!name){showToast('กรุณากรอกชื่อเชื้อ');return;}
+  if(!stage){showToast('กรุณาเลือกระยะ');return;}
+
+  const btn=document.getElementById('submit-btn');
+  btn.disabled=true;
+  document.getElementById('submit-label').textContent='กำลังบันทึก...';
+
+  // Upload images
+  let imageUrls = [];
+  if(editMode&&currentIdx!==null){
+    const existing = entries[currentIdx].imageUrls||[];
+    if(entries[currentIdx].imageUrl) existing.unshift(entries[currentIdx].imageUrl);
+    imageUrls = [...existing];
+  }
+  if(imageFiles.length>0){
+    showToast(`กำลังอัพโหลด 0/${imageFiles.length} รูป...`);
+    for(let i=0;i<imageFiles.length;i++){
+      showToast(`กำลังอัพโหลด ${i+1}/${imageFiles.length} รูป...`);
+      const uploaded=await uploadImageToAPI(imageFiles[i].base64, imageFiles[i].mimeType, imageFiles[i].filename);
+      if(uploaded) imageUrls.push(uploaded);
+    }
+  }
+
+  const entry={
+    name,stage,
+    group:document.getElementById('f-group').value||'ไม่ระบุ',
+    method:document.getElementById('f-method').value||'ไม่ระบุ',
+    mag:document.getElementById('f-mag').value,
+    date:document.getElementById('f-date').value||new Date().toISOString().slice(0,10),
+    by:document.getElementById('f-found-by').value.trim()||'ไม่ระบุ',
+    note:document.getElementById('f-note').value.trim(),
+    imageUrl: imageUrls[0]||'',
+    imageUrls: imageUrls,
+  };
+
+  let res;
+  if(editMode&&currentIdx!==null){
+    entry.id=entries[currentIdx].id;
+    res=await apiPost({action:'update',...entry});
+    if(res.success){entries[currentIdx]={...entry};showToast('แก้ไขเรียบร้อย');}
+    else showToast('แก้ไขไม่สำเร็จ');
+  } else {
+    res=await apiPost({action:'add',...entry});
+    if(res.success){entry.id=res.id;entries.unshift(entry);showToast('บันทึกเรียบร้อย');}
+    else showToast('บันทึกไม่สำเร็จ');
+  }
+
+  btn.disabled=false;
+  document.getElementById('submit-label').textContent=editMode?'บันทึกการแก้ไข':'บันทึกรายการ';
+  if(res.success){
+    resetForm();
+    renderGallery();
+    switchView('gallery',document.querySelectorAll('.nav-btn')[0]);
+  }
+}
+
+function resetForm(){
+  editMode=false;currentIdx=null;imageFiles=[];
+  document.getElementById('f-name-select').value='';
+  document.getElementById('f-name').value='';
+  document.getElementById('f-name').style.display='none';
+  ['f-stage','f-group','f-method','f-mag','f-date','f-found-by','f-note'].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.value='';
+  });
+  clearImages();
+  document.getElementById('edit-banner').style.display='none';
+  document.getElementById('submit-label').textContent='บันทึกรายการ';
+  document.getElementById('cancel-btn').style.display='none';
+}
+
+// ===== IMAGE =====
+function resizeImageFile(file){
+  return new Promise(resolve=>{
+    const reader=new FileReader();
+    reader.onload=e=>{
+      const img=new Image();
+      img.onload=()=>{
+        const canvas=document.createElement('canvas');
+        const MAX=1000;let w=img.width,h=img.height;
+        if(w>MAX){h=Math.round(h*MAX/w);w=MAX;}
+        if(h>MAX){w=Math.round(w*MAX/h);h=MAX;}
+        canvas.width=w;canvas.height=h;
+        canvas.getContext('2d').drawImage(img,0,0,w,h);
+        const dataUrl=canvas.toDataURL('image/jpeg',0.85);
+        resolve({base64:dataUrl.split(',')[1],dataUrl,mimeType:'image/jpeg',filename:file.name});
+      };
+      img.src=e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function addImages(input){
+  const file=input.files[0];
+  if(!file)return;
+  if(imageFiles.length>=10){showToast('เพิ่มได้สูงสุด 10 รูป');return;}
+  showToast('กำลังโหลดรูป...');
+  const result=await resizeImageFile(file);
+  imageFiles.push(result);
+  renderThumbs();
+  document.getElementById('img-preview-grid').style.display='block';
+  document.getElementById('file-input').value='';
+  showToast(`เพิ่มรูปแล้ว (${imageFiles.length}/10)`);
+}
+
+function renderThumbs(){
+  const thumbs=document.getElementById('img-thumbs');
+  thumbs.innerHTML='';
+  imageFiles.forEach((r,i)=>{
+    const div=document.createElement('div');
+    div.style.cssText='position:relative;border-radius:8px;overflow:hidden;aspect-ratio:1;background:#f5f5f5';
+    div.innerHTML=`<img src="${r.dataUrl}" style="width:100%;height:100%;object-fit:cover">
+      <button type="button" onclick="removeImage(${i})" style="position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;border:none;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;padding:0;line-height:1">×</button>`;
+    thumbs.appendChild(div);
+  });
+  document.getElementById('img-count-label').textContent=imageFiles.length+' รูป';
+  const addBtn=document.getElementById('add-more-btn');
+  if(addBtn) addBtn.style.display=imageFiles.length>=10?'none':'block';
+}
+
+function removeImage(idx){
+  imageFiles.splice(idx,1);
+  renderThumbs();
+  if(!imageFiles.length) document.getElementById('img-preview-grid').style.display='none';
+}
+
+function clearImages(){
+  imageFiles=[];
+  document.getElementById('img-thumbs').innerHTML='';
+  document.getElementById('img-preview-grid').style.display='none';
+  document.getElementById('file-input').value='';
+}
+
+// ===== TOAST =====
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer=setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ===== INIT =====
+// ใส่หัวคอลัมน์ใน Sheet อัตโนมัติถ้ายังว่างอยู่
+loadData();
+</script>
+</body>
+</html>
